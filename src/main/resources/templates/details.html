@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <title>Détails des produits</title>
+  <style>
+    /* Variables et reset */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #10b981;
+      --danger: #ef4444;
+      --light: #f8fafc;
+      --dark: #1e293b;
+      --gray: #64748b;
+      --border: #e2e8f0;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      background: var(--light);
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    /* En-tête */
+    h1 {
+      color: var(--dark);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 3px solid var(--primary);
+      font-size: 2rem;
+    }
+    
+    /* Navigation */
+    nav {
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+    
+    nav a {
+      color: var(--gray);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      transition: all 0.3s ease;
+    }
+    
+    nav a:hover {
+      color: var(--primary);
+      background: #f1f5f9;
+    }
+    
+    nav a:not(:last-child)::after {
+      content: "|";
+      color: var(--border);
+      margin-left: 1rem;
+    }
+    
+    /* Bouton d'ajout */
+    p:has(a[href="/details/new"]) {
+      margin-bottom: 1.5rem;
+    }
+    
+    a[href="/details/new"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--secondary);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 5px rgba(16, 185, 129, 0.3);
+    }
+    
+    a[href="/details/new"]:hover {
+      background: #0da271;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(16, 185, 129, 0.4);
+    }
+    
+    /* Tableau */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    thead {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    }
+    
+    th {
+      color: white;
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s ease;
+    }
+    
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+    
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+    
+    td {
+      padding: 1rem;
+      color: var(--dark);
+    }
+    
+    /* Liens dans le tableau */
+    td a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+    
+    td a:hover {
+      color: var(--primary-dark);
+      text-decoration: underline;
+    }
+    
+    /* Actions */
+    td:last-child {
+      display: flex;
+      gap: 0.75rem;
+    }
+    
+    a[href*="/edit/"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: #dbeafe;
+      color: var(--primary);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    a[href*="/edit/"]:hover {
+      background: var(--primary);
+      color: white;
+    }
+    
+    a[href*="/delete/"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    a[href*="/delete/"]:hover {
+      background: var(--danger);
+      color: white;
+    }
+    
+    /* Colonnes avec texte long */
+    .long-text {
+      max-width: 200px;
+      word-wrap: break-word;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      nav {
+        text-align: center;
+      }
+      
+      nav a {
+        display: inline-block;
+        margin: 0.25rem;
+      }
+      
+      nav a:not(:last-child)::after {
+        display: none;
+      }
+      
+      table {
+        font-size: 0.875rem;
+      }
+      
+      th, td {
+        padding: 0.75rem 0.5rem;
+      }
+      
+      td:last-child {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      
+      .long-text {
+        max-width: 150px;
+      }
+    }
+  </style>
+</head>
+<body>
+<h1>Détails des produits</h1>
+
+<nav>
+  <a href="/">Accueil</a>
+  <a href="/produits">Produits</a>
+  <a href="/categories">Catégories</a>
+  <a href="/fournisseurs">Fournisseurs</a>
+  <a href="/tags">Tags</a>
+  <a href="/details">Détails Produits</a>
+</nav>
+
+<p></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Fabricant</th>
+      <th>Pays</th>
+      <th>Composition</th>
+      <th>Dosage</th>
+      <th>Indications</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr th:each="d : ${details}">
+      <td th:text="${d.id}"></td>
+      <td th:text="${d.fabricant}"></td>
+      <td th:text="${d.paysOrigine}"></td>
+      <td class="long-text" th:text="${d.composition}"></td>
+      <td th:text="${d.dosage}"></td>
+      <td class="long-text" th:text="${d.indications}"></td>
+      <td>
+        <a th:href="@{'/details/edit/' + ${d.id}}">✏️ Modifier</a>
+        <a th:href="@{'/details/delete/' + ${d.id}}" onclick="return confirm('Supprimer ces détails ?')">🗑️ Supprimer</a>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

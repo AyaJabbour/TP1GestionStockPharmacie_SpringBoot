@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <title>Tag</title>
+  <style>
+    /* Variables et reset */
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #10b981;
+      --danger: #ef4444;
+      --light: #f8fafc;
+      --dark: #1e293b;
+      --gray: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      background: var(--light);
+      padding: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    /* En-tête */
+    h2 {
+      color: var(--dark);
+      margin-bottom: 2rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 3px solid var(--primary);
+      font-size: 1.75rem;
+    }
+    
+    /* Formulaire */
+    form {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+    }
+    
+    /* Groupes de champs */
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      margin-bottom: 1.5rem;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    /* Bouton */
+    button[type="submit"] {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 1rem;
+    }
+    
+    button[type="submit"]:hover {
+      background: #0da271;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    /* Lien de retour */
+    p:has(a[href="/tags"]) {
+      text-align: center;
+      margin-top: 2rem;
+    }
+    
+    a[href="/tags"] {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--gray);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.75rem 1.5rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+    
+    a[href="/tags"]:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: #f1f5f9;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      form {
+        padding: 1.5rem;
+      }
+    }
+    
+    /* Amélioration visuelle pour les champs requis */
+    input:required {
+      border-left: 4px solid var(--primary);
+    }
+    
+    .required label::after {
+      content: " *";
+      color: var(--danger);
+    }
+
+    /* Animation de focus améliorée */
+    input:not(:placeholder-shown) {
+      border-color: var(--secondary);
+    }
+
+    /* États de validation */
+    input:valid:not(:placeholder-shown) {
+      border-color: var(--secondary);
+    }
+
+    input:invalid:not(:placeholder-shown) {
+      border-color: var(--danger);
+    }
+
+    /* Style pour le groupe de formulaire */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+<h2 th:text="${tag.id == null ? 'Ajouter un tag' : 'Modifier un tag'}"></h2>
+
+<form th:action="@{/tags/save}" th:object="${tag}" method="post">
+  <input type="hidden" th:field="*{id}" />
+  
+  <div class="form-group">
+    <label>Libellé :</label>
+    <input type="text" th:field="*{libelle}" placeholder="Nom du tag" required/>
+  </div>
+  
+  <button type="submit">💾 Enregistrer</button>
+</form>
+
+<p><a href="/tags">⬅️ Retour à la liste</a></p>
+
+<script>
+  // Animation pour le bouton d'enregistrement
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    form.addEventListener('submit', function(e) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '⏳ Enregistrement...';
+      submitBtn.style.opacity = '0.7';
+      submitBtn.style.transform = 'none';
+    });
+    
+    // Réactiver le bouton si le formulaire n'est pas soumis (en cas d'erreur de validation)
+    const input = form.querySelector('input[type="text"]');
+    input.addEventListener('input', function() {
+      if (submitBtn.disabled) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '💾 Enregistrer';
+        submitBtn.style.opacity = '1';
+      }
+    });
+  });
+</script>
+</body>
+</html>
