@@ -11,10 +11,11 @@ import com.example.demo.dao.DetailProduitRepository;
 import com.example.demo.dao.FournisseurRepository;
 import com.example.demo.dao.ProduitRepository;
 import com.example.demo.dao.TagRepository;
+import com.example.demo.dao.VenteRepository;
 import com.example.demo.model.DetailProduit;
 import com.example.demo.model.Produit;
 import com.example.demo.model.Tag;
-
+import com.example.demo.model.Vente;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,8 @@ public class ProduitController {
 
     @Autowired
     private ProduitRepository produitRepo;
+    @Autowired
+    private VenteRepository venteRepo;
     @Autowired
     private CategorieRepository categorieRepo;
     @Autowired
@@ -132,4 +135,23 @@ public class ProduitController {
         model.addAttribute("produit", p);
         return "produit-view";
     }
+    
+ // Endpoint consultation publique
+    @GetMapping("/consultation")
+    public String consultationProduits(Model model) {
+        // On récupère tous les produits disponibles (ou avec filtre si nécessaire)
+        List<Produit> produits = produitRepo.findAll();
+        model.addAttribute("produits", produits);
+        return "produits-consultation"; // une page Thymeleaf dédiée à la consultation
+    }
+
+    // Consultation d'un produit spécifique
+    @GetMapping("/consultation/{id}")
+    public String consultationProduit(@PathVariable Long id, Model model) {
+        Produit p = produitRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Produit non trouvé"));
+        model.addAttribute("produit", p);
+        return "produit-consultation-view"; // page Thymeleaf pour voir le produit
+    }
+    
 }
